@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<ruleset name="SIPTA">
+    <description>Standar gaya kode SIPTA (PSR-12)</description>
+
+    <file>src</file>
+    <file>routes</file>
+    <file>scripts</file>
+    <file>public/index.php</file>
+
+    <arg name="colors"/>
+    <arg name="extensions" value="php"/>
+    <arg value="sp"/>
+    <!-- Hanya error yang menggagalkan; warning (mis. panjang baris) tidak. -->
+    <arg name="warning-severity" value="0"/>
+
+    <rule ref="PSR12"/>
+
+    <!-- helpers.php memang mendeklarasikan fungsi global bersyarat. -->
+    <rule ref="PSR1.Files.SideEffects.FoundWithSymbols">
+        <exclude-pattern>src/helpers.php</exclude-pattern>
+    </rule>
+</ruleset>

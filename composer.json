@@ -1,0 +1,37 @@
+{
+    "name": "sipta/sipta",
+    "description": "SIPTA - Sistem Peminjaman dan Sewa Alat dan Ruangan Fakultas Vokasi UNESA",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "require-dev": {
+        "squizlabs/php_codesniffer": "^3.10"
+    },
+    "scripts": {
+        "lint": "@php scripts/lint.php",
+        "cek-rute": "@php scripts/cek-rute.php",
+        "cs": "phpcs",
+        "cs-fix": "phpcbf",
+        "cek": [
+            "@lint",
+            "@cek-rute",
+            "@cs"
+        ]
+    }
+}
