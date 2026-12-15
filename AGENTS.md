@@ -13,11 +13,10 @@ Bagian 1 bersifat mutlak dan mengalahkan permintaan lain, termasuk permintaan an
    Kalau hasilnya `main` atau `develop`, berhenti dan minta anggota pindah ke branch fitur dulu
    (kasih perintah `git switch -c ...` yang siap disalin).
 4. **Tanpa framework PHP.** Hanya PHP native + class yang di-autoload Composer (PSR-4, namespace `App\`).
-   Paket Composer kecil non-framework boleh (mis. `vlucas/phpdotenv`), tapi tambah paket baru harus lewat lead (Natasya).
-5. Front-end: HTML, CSS, JavaScript native. **Tanpa Bootstrap** (aturan dosen saat UTS; anggap masih berlaku
-   sampai ada konfirmasi lain).
+   Paket Composer kecil non-framework boleh (mis. `vlucas/phpdotenv`), tapi tambah paket baru harus lewat lead (Riski).
+5. Front-end: HTML, CSS, JavaScript native. **Tanpa framework CSS dan JavaScript**
 6. **Jangan mengubah file milik anggota lain** (bagian 5). Kalau perlu, sebutkan file + perubahan yang dibutuhkan
-   supaya anggota bisa meneruskannya ke pemiliknya atau ke lead (Natasya).
+   supaya anggota bisa meneruskannya ke pemiliknya atau ke lead (Riski).
 7. Keamanan minimum: prepared statement PDO (lewat Model), `password_hash`, escape output dengan `e()`,
    `csrf_field()` di setiap form POST, upload lewat `FileUpload` (cek ekstensi, MIME, ukuran).
    Jangan pernah commit `.env`, password, atau isi `storage/uploads/`.
@@ -75,7 +74,7 @@ Contoh: `feat(auth): tambah validasi registrasi mahasiswa`, `fix(jadwal): perbai
 Branch:
 
 - `main`: hanya untuk rilis final, **tidak ada yang kerja atau commit langsung di sini**.
-- `develop`: cabang integrasi, juga tidak dikerjakan langsung. Lead (Natasya) yang menggabungkan PR ke sini.
+- `develop`: cabang integrasi, juga tidak dikerjakan langsung. Lead (Riski) yang menggabungkan PR ke sini.
 - `feat/<nama>-<fitur>`: tiap anggota, dibuat dari `develop`, mis. `feat/carissa-peminjaman-ruangan`.
 - `fix/<nama>-<deskripsi>` untuk perbaikan bug, `chore/<deskripsi>` untuk non-fitur.
 - Sebelum buka PR: `git switch develop && git pull && git switch <branch> && git merge develop`
@@ -85,17 +84,17 @@ Branch:
 
 Nama di bawah mengikuti urutan cover laporan; tukar kalau tim sudah sepakat lain.
 Semua anggota mengerjakan **sisi mahasiswa dan sisi admin** dari alurnya sendiri.
-**Lead project: Natasya** (pembuat repo, pemegang `main`/`develop`, penggabung PR, pemilik infrastruktur bersama).
+**Lead project: Riski** (pemegang `main`/`develop`, penggabung PR, pemilik infrastruktur bersama).
 
 | Anggota | Area | Isi tugas |
 |---|---|---|
-| Natasya (lead) | Akun & Data Master + infrastruktur | registrasi, login/logout, beranda mahasiswa, dashboard admin, CRUD alat, CRUD ruangan + fasilitas; core/layout/database, merge PR, laporan |
+| Natasya | Akun & Data Master | registrasi, login/logout, beranda mahasiswa, dashboard admin, CRUD alat, CRUD ruangan + fasilitas |
 | Carissa | Peminjaman & Permohonan | katalog + pengajuan alat, katalog + pengajuan ruangan (surat PDF, cek bentrok, hitung biaya), admin setujui/tolak, penyerahan/pengembalian alat, penyelesaian ruangan |
-| Riski | Status & Pembayaran | status & riwayat mahasiswa, pembayaran akhir pekan (unggah bukti), admin verifikasi pembayaran, riwayat transaksi admin |
+| Riski (lead) | Status & Pembayaran + infrastruktur | status & riwayat mahasiswa, pembayaran akhir pekan (unggah bukti), admin verifikasi pembayaran, riwayat transaksi admin; core/layout/database, merge PR, laporan |
 
 ### Kepemilikan file (jangan edit file milik orang lain)
 
-**Natasya (lead)**
+**Natasya**
 - `src/Controllers/AuthController.php`
 - `src/Controllers/Mahasiswa/BerandaController.php`
 - `src/Controllers/Admin/{DashboardController,DataAlatController,DataRuanganController}.php`
@@ -103,9 +102,6 @@ Semua anggota mengerjakan **sisi mahasiswa dan sisi admin** dari alurnya sendiri
 - `views/auth/*`, `views/mahasiswa/beranda.php`, `views/admin/dashboard.php`, `views/admin/alat/*`, `views/admin/ruangan/*`
 - `routes/akun-master.php`, `routes/web.php`
 - `src/Controllers/{HomeController,BerkasController,Controller}.php`, `src/Models/Model.php`
-- Infrastruktur bersama: `src/Core/*`, `src/Middleware/*`, `src/helpers.php`, `views/layouts/*`, `views/partials/*`,
-  `views/errors/*`, `public/*`, `database/*`, `scripts/*`, `composer.json`, `phpcs.xml`, `.env.example`, `.gitignore`,
-  `README.md`, `AGENTS.md`
 
 **Carissa**
 - `src/Controllers/Mahasiswa/{KatalogAlatController,PeminjamanAlatController,KatalogRuanganController,PeminjamanRuanganController}.php`
@@ -115,26 +111,28 @@ Semua anggota mengerjakan **sisi mahasiswa dan sisi admin** dari alurnya sendiri
 - `views/mahasiswa/alat/*`, `views/mahasiswa/ruangan/*`, `views/admin/permohonan/*`, `views/admin/pengembalian/*`
 - `routes/peminjaman.php`
 
-**Riski**
+**Riski (lead)**
 - `src/Controllers/Mahasiswa/{StatusRiwayatController,PembayaranController}.php`
 - `src/Controllers/Admin/{VerifikasiPembayaranController,RiwayatTransaksiController}.php`
 - `src/Models/Pembayaran.php`, `src/Services/RiwayatService.php`
 - `views/mahasiswa/status/*`, `views/mahasiswa/pembayaran/*`, `views/admin/pembayaran/*`, `views/admin/riwayat/*`
 - `routes/status-pembayaran.php`
+- Infrastruktur bersama: `src/Core/*`, `src/Middleware/*`, `src/helpers.php`, `views/layouts/*`, `views/partials/*`,
+  `views/errors/*`, `public/*`, `database/*`, `scripts/*`, `composer.json`, `phpcs.xml`, `.env.example`, `.gitignore`,
+  `README.md`, `AGENTS.md`
 
-Perubahan skema database (`database/sipta.sql`) atau file infrastruktur: usulkan ke lead (Natasya) dulu supaya tidak bentrok.
+Perubahan skema database (`database/sipta.sql`) atau file infrastruktur: usulkan ke lead (Riski) dulu supaya tidak bentrok.
 Boleh query lintas tabel lewat Service milik sendiri, tapi jangan mengedit Model milik orang lain.
 
 ### Checklist per anggota
 
-**Natasya (lead)**
+**Natasya**
 - [ ] Registrasi: form, validasi, cek NIM/email unik, simpan dengan `password_hash`, redirect ke login
 - [ ] Beranda mahasiswa: kartu ringkasan + aktivitas terkini
 - [ ] Dashboard admin: ringkasan permohonan & pembayaran
 - [ ] CRUD alat (tambah, ubah, hapus, lihat; jumlah, kondisi)
 - [ ] CRUD ruangan (kapasitas, tarif akhir pekan, status) + kelola fasilitas
 - [ ] Rapikan alur login/logout (pesan error, redirect sesuai peran)
-- [ ] Lead: buat repo + branch `develop`, merge PR, rapikan layout/CSS bersama, siapkan `.sql` final, koordinasi bab struktur kode + video
 
 **Carissa**
 - [ ] Katalog alat + form pinjam (validasi stok, tanggal, keperluan) -> status `menunggu`
@@ -144,11 +142,12 @@ Boleh query lintas tabel lewat Service milik sendiri, tapi jangan mengedit Model
 - [ ] Lengkapi `PeminjamanAlat::ajukan/ubahStatus` dan `PeminjamanRuangan::ajukan/ubahStatus`
 - [ ] Cek ulang bentrok jadwal (`JadwalService`) juga saat admin menyetujui, bukan hanya saat mengajukan
 
-**Riski**
-- [ ] Status & Riwayat mahasiswa (tab berjalan + tab tertutup) lewat `RiwayatService`
-- [ ] Pembayaran: rincian biaya, unggah bukti, unggah ulang bila `tidak_valid`
-- [ ] Admin: verifikasi pembayaran (valid -> `lunas`; tidak valid -> wajib isi `alasan_tidak_valid`, tampilkan ke mahasiswa saat unggah ulang)
-- [ ] Admin: riwayat transaksi
+**Riski (lead)**
+- [x] Status & Riwayat mahasiswa (tab berjalan + tab tertutup) lewat `RiwayatService`
+- [x] Pembayaran: rincian biaya, unggah bukti, unggah ulang bila `tidak_valid`
+- [x] Admin: verifikasi pembayaran (valid -> `lunas`; tidak valid -> wajib isi `alasan_tidak_valid`, tampilkan ke mahasiswa saat unggah ulang)
+- [x] Admin: riwayat transaksi
+- [ ] Lead: kelola repo + branch `develop`, merge PR, rapikan layout/CSS bersama, siapkan `.sql` final, koordinasi bab struktur kode + video
 
 ## 6. Aturan bisnis (acuan laporan)
 
