@@ -143,10 +143,10 @@ Boleh query lintas tabel lewat Service milik sendiri, tapi jangan mengedit Model
 - [ ] Cek ulang bentrok jadwal (`JadwalService`) juga saat admin menyetujui, bukan hanya saat mengajukan
 
 **Riski (lead)**
-- [ ] Status & Riwayat mahasiswa (tab berjalan + tab tertutup) lewat `RiwayatService`
-- [ ] Pembayaran: rincian biaya, unggah bukti, unggah ulang bila `tidak_valid`
-- [ ] Admin: verifikasi pembayaran (valid -> `lunas`; tidak valid -> wajib isi `alasan_tidak_valid`, tampilkan ke mahasiswa saat unggah ulang)
-- [ ] Admin: riwayat transaksi
+- [x] Status & Riwayat mahasiswa (tab berjalan + tab tertutup) lewat `RiwayatService`
+- [x] Pembayaran: rincian biaya, unggah bukti, unggah ulang bila `tidak_valid`
+- [x] Admin: verifikasi pembayaran (valid -> `lunas`; tidak valid -> wajib isi `alasan_tidak_valid`, tampilkan ke mahasiswa saat unggah ulang)
+- [x] Admin: riwayat transaksi
 - [ ] Lead: kelola repo + branch `develop`, merge PR, rapikan layout/CSS bersama, siapkan `.sql` final, koordinasi bab struktur kode + video
 
 ## 6. Aturan bisnis (acuan laporan)
