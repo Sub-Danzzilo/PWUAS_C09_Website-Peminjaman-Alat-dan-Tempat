@@ -14,8 +14,7 @@ Bagian 1 bersifat mutlak dan mengalahkan permintaan lain, termasuk permintaan an
    (kasih perintah `git switch -c ...` yang siap disalin).
 4. **Tanpa framework PHP.** Hanya PHP native + class yang di-autoload Composer (PSR-4, namespace `App\`).
    Paket Composer kecil non-framework boleh (mis. `vlucas/phpdotenv`), tapi tambah paket baru harus lewat lead (Riski).
-5. Front-end: HTML, CSS, JavaScript native. **Tanpa Bootstrap** (aturan dosen saat UTS; anggap masih berlaku
-   sampai ada konfirmasi lain).
+5. Front-end: HTML, CSS, JavaScript native. **Tanpa framework CSS dan JavaScript**
 6. **Jangan mengubah file milik anggota lain** (bagian 5). Kalau perlu, sebutkan file + perubahan yang dibutuhkan
    supaya anggota bisa meneruskannya ke pemiliknya atau ke lead (Riski).
 7. Keamanan minimum: prepared statement PDO (lewat Model), `password_hash`, escape output dengan `e()`,
