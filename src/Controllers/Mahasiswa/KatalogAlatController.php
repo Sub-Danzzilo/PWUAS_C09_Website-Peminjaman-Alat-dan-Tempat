@@ -6,6 +6,7 @@ namespace App\Controllers\Mahasiswa;
 
 use App\Controllers\Controller;
 use App\Core\Request;
+use App\Models\Alat;
 
 /**
  * Pemilik: Carissa (Peminjaman & Permohonan)
@@ -14,7 +15,11 @@ final class KatalogAlatController extends Controller
 {
     public function index(Request $request): void
     {
-        // TODO: katalog alat + stok + tombol Pinjam (modal form)
-        $this->view('mahasiswa/alat/index', ['title' => 'Alat']);
+        $alat = (new Alat())->all();
+
+        $this->view('mahasiswa/alat/index', [
+            'title' => 'Katalog Alat',
+            'daftarAlat' => $alat,
+        ]);
     }
 }
