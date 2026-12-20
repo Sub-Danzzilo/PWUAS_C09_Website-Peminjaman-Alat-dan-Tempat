@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 namespace App\Models;
+use App\Core\Database;
 
 /**
  * Pemilik: Natasya (Akun & Data Master)
@@ -34,5 +35,30 @@ final class Alat extends Model
             'UPDATE alat SET jumlah_tersedia = LEAST(jumlah_total, jumlah_tersedia + ?) WHERE id_alat = ?',
             [$jumlah, $idAlat]
         );
+    }
+
+    /** @param array{nama_alat: string, deskripsi: ?string, jumlah_total: int, kondisi: string} $data */
+    public function ubahDenganStok(int $id, array $data): ?bool
+    {
+        return Database::transaction(function () use ($id, $data): ?bool {
+            $alat = $this->fetchOne(
+                'SELECT jumlah_total, jumlah_tersedia FROM alat WHERE id_alat = ? FOR UPDATE',
+                [$id]
+            );
+
+            if ($alat === null) {
+                return null;
+            }
+
+            $sedangDipinjam = (int) $alat['jumlah_total'] - (int) $alat['jumlah_tersedia'];
+
+            if ($data['jumlah_total'] < $sedangDipinjam) {
+                return false;
+            }
+
+            $data['jumlah_tersedia'] = $data['jumlah_total'] - $sedangDipinjam;
+
+            return $this->update($id, $data);
+        });
     }
 }

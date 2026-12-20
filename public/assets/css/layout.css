@@ -110,3 +110,23 @@
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     }
 }
+
+.aksi-alat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.aksi-alat form {
+    margin: 0;
+}
+
+.aksi-alat .btn-hapus {
+    background-color: #b91c1c;
+    color: #fff;
+}
+
+.aksi-alat .btn-hapus:hover {
+    background-color: #991b1b;
+}
