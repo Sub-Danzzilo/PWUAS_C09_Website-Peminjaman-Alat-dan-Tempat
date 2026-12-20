@@ -7,6 +7,8 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\Request;
 use App\Core\Validator;
+use App\Models\Pengguna;
+use PDOException;
 
 /**
  * Pemilik: Natasya (Akun & Data Master)
@@ -50,9 +52,85 @@ final class AuthController extends Controller
 
     public function register(Request $request): void
     {
-        // TODO(Natasya): validasi, cek NIM/email belum terdaftar (Pengguna::emailAtauNimTerdaftar),
-        // password_hash(), simpan dengan peran 'mahasiswa', redirect ke /login.
-        $this->belumTersedia();
+        $inputTeks = static function (string $kolom) use ($request): string {
+            $nilai = $request->input($kolom);
+
+            return is_string($nilai) ? $nilai : '';
+        };
+
+        $data = [
+            'nama' => trim($inputTeks('nama')),
+            'nomor_induk' => trim($inputTeks('nomor_induk')),
+            'unit_prodi' => trim($inputTeks('unit_prodi')),
+            'no_telepon' => trim($inputTeks('no_telepon')),
+            'email' => strtolower(trim($inputTeks('email'))),
+        ];
+        $password = $inputTeks('password');
+        $konfirmasi = $inputTeks('password_confirmation');
+
+        $validator = Validator::make(
+            $data + ['password' => $password, 'password_confirmation' => $konfirmasi],
+            [
+                'nama' => 'required|max:100',
+                'nomor_induk' => 'required|max:30',
+                'unit_prodi' => 'required|max:100',
+                'no_telepon' => 'required|max:20',
+                'email' => 'required|email|max:100',
+                'password' => 'required|min:8|max:72',
+                'password_confirmation' => 'required',
+            ],
+            [
+                'nama' => 'Nama lengkap',
+                'nomor_induk' => 'NIM',
+                'unit_prodi' => 'Program studi',
+                'no_telepon' => 'Nomor telepon',
+                'email' => 'Email',
+                'password' => 'Kata sandi',
+                'password_confirmation' => 'Konfirmasi kata sandi',
+            ]
+        );
+
+        if ($validator->fails()) {
+            $this->kembaliDenganError($validator->errors(), $data, '/register');
+        }
+
+        if (!ctype_digit($data['nomor_induk'])) {
+            $this->kembaliDenganError(['nomor_induk' => ['NIM hanya boleh berisi angka.']], $data, '/register');
+        }
+
+        if (strlen($password) > 72 || str_contains($password, "\0")) {
+            $this->kembaliDenganError(['password' => ['Gunakan kata sandi yang lebih pendek dan valid.']], $data, '/register');
+        }
+
+        if ($password !== $konfirmasi) {
+            $this->kembaliDenganError(
+                ['password_confirmation' => ['Konfirmasi kata sandi tidak cocok.']],
+                $data,
+                '/register'
+            );
+        }
+
+        $pengguna = new Pengguna();
+        $pesanDuplikat = ['email' => ['Email atau NIM sudah terdaftar.']];
+
+        if ($pengguna->emailAtauNimTerdaftar($data['email'], $data['nomor_induk'])) {
+            $this->kembaliDenganError($pesanDuplikat, $data, '/register');
+        }
+
+        try {
+            $pengguna->create($data + [
+                'password' => password_hash($password, PASSWORD_DEFAULT),
+                'peran' => 'mahasiswa',
+            ]);
+        } catch (PDOException $e) {
+            if ((int) ($e->errorInfo[1] ?? 0) !== 1062) {
+                throw $e;
+            }
+
+            $this->kembaliDenganError($pesanDuplikat, $data, '/register');
+        }
+
+        $this->sukses('Registrasi berhasil. Silakan masuk dengan akun baru.', '/login');
     }
 
     public function logout(Request $request): void
