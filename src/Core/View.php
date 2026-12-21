@@ -45,7 +45,22 @@ final class View
             500 => 'Kesalahan Server',
         ];
 
-        http_response_code($kode);
+        // Apache + mod_php mengubah kode status non-standar (mis. 419) menjadi 500
+        // bila lewat http_response_code(). Kirim baris status langsung agar kode
+        // yang sama tetap sampai ke browser.
+        $alasan = [
+            403 => 'Forbidden',
+            404 => 'Not Found',
+            419 => 'Page Expired',
+            500 => 'Internal Server Error',
+        ];
+
+        if (isset($alasan[$kode])) {
+            header('HTTP/1.1 ' . $kode . ' ' . $alasan[$kode]);
+        } else {
+            http_response_code($kode);
+        }
+
         self::render('errors/umum', [
             'kode' => $kode,
             'title' => $judul[$kode] ?? 'Kesalahan',
