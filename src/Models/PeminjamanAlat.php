@@ -8,15 +8,12 @@ use App\Core\Database;
 use PDO;
 use RuntimeException;
 
-/**
- * Pemilik: Carissa (Peminjaman & Permohonan)
- */
 final class PeminjamanAlat extends Model
 {
     protected static string $table = 'peminjaman_alat';
+
     protected static string $primaryKey = 'id_pinjam_alat';
 
-    /** @var string[] */
     protected static array $fillable = [
         'id_pengguna',
         'id_admin',
@@ -30,105 +27,95 @@ final class PeminjamanAlat extends Model
     ];
 
     /**
-     * @param array<string, mixed> $data
-     * @param array<int, array{id_alat: int, jumlah: int}> $detail
+     * Mengajukan peminjaman alat beserta detail alat.
      */
     public function ajukan(array $data, array $detail): int
     {
-        $idPengguna = (int) ($data['id_pengguna'] ?? 0);
-        $tglPinjam = trim((string) ($data['tgl_pinjam'] ?? ''));
-        $tglKembali = trim((string) ($data['tgl_kembali_rencana'] ?? ''));
-        $keperluan = trim((string) ($data['keperluan'] ?? ''));
-
-        if ($idPengguna <= 0 || $tglPinjam === '' || $tglKembali === '') {
-            throw new RuntimeException('Data peminjaman tidak lengkap.');
-        }
-
-        if ($keperluan === '') {
-            throw new RuntimeException('Keperluan peminjaman wajib diisi.');
-        }
-
         if ($detail === []) {
             throw new RuntimeException('Pilih minimal satu alat.');
         }
 
-        // Gabungkan detail jika alat yang sama dikirim lebih dari sekali.
-        $daftarDetail = [];
-
-        foreach ($detail as $item) {
-            $idAlat = filter_var($item['id_alat'] ?? null, FILTER_VALIDATE_INT);
-            $jumlah = filter_var($item['jumlah'] ?? null, FILTER_VALIDATE_INT);
-
-            if ($idAlat === false || $idAlat <= 0 || $jumlah === false || $jumlah <= 0) {
-                throw new RuntimeException('Data alat atau jumlah tidak valid.');
-            }
-
-            $daftarDetail[$idAlat] = ($daftarDetail[$idAlat] ?? 0) + $jumlah;
-        }
-
-        return Database::transaction(function (PDO $pdo) use (
-            $idPengguna,
-            $tglPinjam,
-            $tglKembali,
-            $keperluan,
-            $daftarDetail
+        return Database::transaction(function (PDO $db) use (
+            $data,
+            $detail
         ): int {
-            // Periksa stok dan kondisi setiap alat tanpa mengurangi stok.
-            $cekStok = $pdo->prepare(
-                'SELECT jumlah_tersedia, kondisi
+            $queryAlat = $db->prepare(
+                'SELECT id_alat, jumlah_tersedia
                  FROM alat
-                 WHERE id_alat = ?
+                 WHERE id_alat = :id
                  FOR UPDATE'
             );
 
-            foreach ($daftarDetail as $idAlat => $jumlah) {
-                $cekStok->execute([$idAlat]);
-                $alat = $cekStok->fetch(PDO::FETCH_ASSOC);
+            foreach ($detail as $item) {
+                $idAlat = (int) ($item['id_alat'] ?? 0);
+                $jumlah = (int) ($item['jumlah'] ?? 0);
 
-                if ($alat === false) {
-                    throw new RuntimeException('Alat tidak ditemukan.');
+                if ($idAlat <= 0 || $jumlah <= 0) {
+                    throw new RuntimeException(
+                        'Data alat atau jumlah tidak valid.'
+                    );
                 }
 
-                if ($alat['kondisi'] !== 'baik') {
+                $queryAlat->execute(['id' => $idAlat]);
+                $alat = $queryAlat->fetch(PDO::FETCH_ASSOC);
+
+                if (!$alat) {
                     throw new RuntimeException(
-                        'Alat yang dipilih sedang tidak dalam kondisi baik.'
+                        'Alat yang dipilih tidak ditemukan.'
                     );
                 }
 
                 if ((int) $alat['jumlah_tersedia'] < $jumlah) {
-                    throw new RuntimeException('Stok alat tidak mencukupi.');
+                    throw new RuntimeException(
+                        'Stok alat tidak mencukupi untuk jumlah yang diminta.'
+                    );
                 }
             }
 
-            // Simpan pengajuan dengan status menunggu.
-            $simpan = $pdo->prepare(
-                'INSERT INTO peminjaman_alat
-                    (id_pengguna, tgl_pinjam, tgl_kembali_rencana, keperluan, status)
-                 VALUES (?, ?, ?, ?, ?)'
+            $insertPeminjaman = $db->prepare(
+                "INSERT INTO peminjaman_alat (
+                    id_pengguna,
+                    tgl_pengajuan,
+                    tgl_pinjam,
+                    tgl_kembali_rencana,
+                    keperluan,
+                    status
+                ) VALUES (
+                    :id_pengguna,
+                    CURRENT_DATE(),
+                    :tgl_pinjam,
+                    :tgl_kembali_rencana,
+                    :keperluan,
+                    'menunggu'
+                )"
             );
 
-            $simpan->execute([
-                $idPengguna,
-                $tglPinjam,
-                $tglKembali,
-                $keperluan,
-                'menunggu',
+            $insertPeminjaman->execute([
+                'id_pengguna' => (int) $data['id_pengguna'],
+                'tgl_pinjam' => $data['tgl_pinjam'],
+                'tgl_kembali_rencana' => $data['tgl_kembali_rencana'],
+                'keperluan' => trim((string) $data['keperluan']),
             ]);
 
-            $idPeminjaman = (int) $pdo->lastInsertId();
+            $idPeminjaman = (int) $db->lastInsertId();
 
-            // Simpan semua detail alat.
-            $simpanDetail = $pdo->prepare(
-                'INSERT INTO detail_peminjaman_alat
-                    (id_pinjam_alat, id_alat, jumlah)
-                 VALUES (?, ?, ?)'
+            $insertDetail = $db->prepare(
+                'INSERT INTO detail_peminjaman_alat (
+                    id_pinjam_alat,
+                    id_alat,
+                    jumlah
+                ) VALUES (
+                    :id_pinjam_alat,
+                    :id_alat,
+                    :jumlah
+                )'
             );
 
-            foreach ($daftarDetail as $idAlat => $jumlah) {
-                $simpanDetail->execute([
-                    $idPeminjaman,
-                    $idAlat,
-                    $jumlah,
+            foreach ($detail as $item) {
+                $insertDetail->execute([
+                    'id_pinjam_alat' => $idPeminjaman,
+                    'id_alat' => (int) $item['id_alat'],
+                    'jumlah' => (int) $item['jumlah'],
                 ]);
             }
 
@@ -136,56 +123,67 @@ final class PeminjamanAlat extends Model
         });
     }
 
+    /**
+     * Mengubah status permohonan peminjaman alat.
+     */
     public function ubahStatus(
         int $id,
         string $status,
         ?int $idAdmin,
         ?string $alasan = null
     ): bool {
-        $alur = [
-            'menunggu' => ['disetujui', 'ditolak'],
-            'disetujui' => ['dipinjam'],
-            'dipinjam' => ['dikembalikan'],
-        ];
-
-        $peminjaman = $this->find($id);
-
-        if ($peminjaman === null) {
-            throw new RuntimeException('Data peminjaman tidak ditemukan.');
+        if (!in_array($status, ['disetujui', 'ditolak'], true)) {
+            throw new RuntimeException('Status permohonan tidak valid.');
         }
 
-        $statusLama = (string) $peminjaman['status'];
-
-        if (!in_array($status, $alur[$statusLama] ?? [], true)) {
-            throw new RuntimeException('Perubahan status peminjaman tidak valid.');
-        }
-
-        $alasan = trim((string) $alasan);
-
-        if ($status === 'ditolak' && $alasan === '') {
+        if ($status === 'ditolak' && trim((string) $alasan) === '') {
             throw new RuntimeException('Alasan penolakan wajib diisi.');
         }
 
-        $pdo = Database::connection();
-
-        $sql = 'UPDATE peminjaman_alat
-                SET status = ?, id_admin = ?, alasan_penolakan = ?';
-
-        if ($status === 'dikembalikan') {
-            $sql .= ', tgl_kembali_aktual = CURRENT_DATE()';
-        }
-
-        $sql .= ' WHERE id_pinjam_alat = ? AND status = ?';
-
-        $st = $pdo->prepare($sql);
-        $st->execute([
+        return Database::transaction(function (PDO $db) use (
+            $id,
             $status,
             $idAdmin,
-            $status === 'ditolak' ? $alasan : null,
-            $id,
-            $statusLama,
-        ]);
+            $alasan
+        ): bool {
+            $query = $db->prepare(
+                'SELECT status
+                 FROM peminjaman_alat
+                 WHERE id_pinjam_alat = :id
+                 FOR UPDATE'
+            );
 
-        return $st->rowCount() > 0;
+            $query->execute(['id' => $id]);
+            $permohonan = $query->fetch(PDO::FETCH_ASSOC);
+
+            if (!$permohonan) {
+                throw new RuntimeException(
+                    'Permohonan tidak ditemukan.'
+                );
+            }
+
+            if ($permohonan['status'] !== 'menunggu') {
+                throw new RuntimeException(
+                    'Permohonan ini sudah diproses sebelumnya.'
+                );
+            }
+
+            $update = $db->prepare(
+                'UPDATE peminjaman_alat
+                 SET status = :status,
+                     id_admin = :id_admin,
+                     alasan_penolakan = :alasan
+                 WHERE id_pinjam_alat = :id'
+            );
+
+            return $update->execute([
+                'status' => $status,
+                'id_admin' => $idAdmin,
+                'alasan' => $status === 'ditolak'
+                    ? trim((string) $alasan)
+                    : null,
+                'id' => $id,
+            ]);
+        });
     }
 }

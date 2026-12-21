@@ -8,9 +8,6 @@ use App\Controllers\Controller;
 use App\Core\Request;
 use App\Models\Alat;
 
-/**
- * Pemilik: Carissa (Peminjaman & Permohonan)
- */
 final class KatalogAlatController extends Controller
 {
     public function index(Request $request): void
@@ -19,7 +16,7 @@ final class KatalogAlatController extends Controller
 
         $this->view('mahasiswa/alat/index', [
             'title' => 'Katalog Alat',
-            'daftarAlat' => $alat,
+            'alat' => $alat,
         ]);
     }
 }
