@@ -75,7 +75,8 @@ $daftarError = errors();
         font-weight: 600;
     }
 
-    .alat-stok.habis {
+    .alat-stok.habis,
+    .alat-stok.tidak-layak {
         background: #fee2e2;
         color: #b91c1c;
     }
@@ -104,6 +105,11 @@ $daftarError = errors();
     .alat-form textarea:focus {
         outline: 2px solid #bfdbfe;
         border-color: #2563eb;
+    }
+
+    .alat-card input:disabled {
+        background: #e2e8f0;
+        cursor: not-allowed;
     }
 
     .alat-form-grid {
@@ -171,7 +177,8 @@ $daftarError = errors();
         <h1><?= e($title ?? 'Katalog Alat') ?></h1>
         <p>
             Silakan pilih alat dan jumlah yang ingin dipinjam.
-            Pastikan stok tersedia sebelum mengajukan peminjaman.
+            Pastikan stok tersedia dan kondisi alat baik sebelum
+            mengajukan peminjaman.
         </p>
     </section>
 
@@ -199,6 +206,12 @@ $daftarError = errors();
             <?php else: ?>
                 <div class="alat-grid">
                     <?php foreach ($alat as $item): ?>
+                        <?php
+                        $stokHabis = (int) $item['jumlah_tersedia'] < 1;
+                        $kondisiBaik = $item['kondisi'] === 'baik';
+                        $tidakDapatDipinjam = $stokHabis || !$kondisiBaik;
+                        ?>
+
                         <article class="alat-card">
                             <h3><?= e($item['nama_alat']) ?></h3>
 
@@ -206,7 +219,7 @@ $daftarError = errors();
                                 <?= e($item['deskripsi'] ?: 'Tidak ada deskripsi.') ?>
                             </p>
 
-                            <span class="alat-stok <?= (int) $item['jumlah_tersedia'] < 1 ? 'habis' : '' ?>">
+                            <span class="alat-stok <?= $stokHabis ? 'habis' : '' ?>">
                                 Stok tersedia:
                                 <?= (int) $item['jumlah_tersedia'] ?>
                             </span>
@@ -215,6 +228,12 @@ $daftarError = errors();
                                 Kondisi:
                                 <?= e($item['kondisi']) ?>
                             </p>
+
+                            <?php if (!$kondisiBaik): ?>
+                                <span class="alat-stok tidak-layak">
+                                    Tidak dapat dipinjam
+                                </span>
+                            <?php endif; ?>
 
                             <label for="jumlah-<?= (int) $item['id_alat'] ?>">
                                 Jumlah yang ingin dipinjam
@@ -227,7 +246,7 @@ $daftarError = errors();
                                 min="0"
                                 max="<?= (int) $item['jumlah_tersedia'] ?>"
                                 value="0"
-                                <?= (int) $item['jumlah_tersedia'] < 1 ? 'disabled' : '' ?>
+                                <?= $tidakDapatDipinjam ? 'disabled' : '' ?>
                             >
                         </article>
                     <?php endforeach; ?>
@@ -247,13 +266,16 @@ $daftarError = errors();
                                 type="date"
                                 id="tgl_pinjam"
                                 name="tgl_pinjam"
+                                min="<?= e(date('Y-m-d')) ?>"
                                 value="<?= e(old('tgl_pinjam', '')) ?>"
                                 required
                             >
                         </div>
 
                         <div>
-                            <label for="tgl_kembali_rencana">Tanggal Pengembalian</label>
+                            <label for="tgl_kembali_rencana">
+                                Tanggal Pengembalian
+                            </label>
                             <input
                                 type="date"
                                 id="tgl_kembali_rencana"

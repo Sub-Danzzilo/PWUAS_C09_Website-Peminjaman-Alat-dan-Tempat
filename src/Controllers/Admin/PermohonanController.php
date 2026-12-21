@@ -51,6 +51,7 @@ final class PermohonanController extends Controller
         $ruangan = $queryRuangan->fetchAll(PDO::FETCH_ASSOC);
 
         $this->view('admin/permohonan/index', [
+            'title' => 'Permohonan Peminjaman',
             'alat' => $alat,
             'ruangan' => $ruangan,
         ]);
@@ -134,6 +135,7 @@ final class PermohonanController extends Controller
         }
 
         $this->view('admin/permohonan/show', [
+            'title' => 'Detail Permohonan',
             'jenis' => $jenis,
             'permohonan' => $permohonan,
             'detail' => $detail,

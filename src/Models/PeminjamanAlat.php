@@ -40,7 +40,7 @@ final class PeminjamanAlat extends Model
             $detail
         ): int {
             $queryAlat = $db->prepare(
-                'SELECT id_alat, jumlah_tersedia
+                'SELECT id_alat, jumlah_tersedia, kondisi
                  FROM alat
                  WHERE id_alat = :id
                  FOR UPDATE'
@@ -62,6 +62,12 @@ final class PeminjamanAlat extends Model
                 if (!$alat) {
                     throw new RuntimeException(
                         'Alat yang dipilih tidak ditemukan.'
+                    );
+                }
+
+                if ($alat['kondisi'] !== 'baik') {
+                    throw new RuntimeException(
+                        'Alat tidak dapat dipinjam karena kondisinya bukan baik.'
                     );
                 }
 
