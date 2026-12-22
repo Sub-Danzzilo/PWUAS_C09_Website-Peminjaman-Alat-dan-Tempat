@@ -86,6 +86,12 @@ final class PeminjamanRuangan extends Model
                 (float) $ruangan['tarif_akhir_pekan']
             );
 
+            if ($jenisHari === 'akhir_pekan' && $biaya <= 0) {
+                throw new RuntimeException(
+                    'Tarif akhir pekan ruangan belum diatur. Hubungi admin.'
+                );
+            }
+
             $stmt = $pdo->prepare(
                 'INSERT INTO peminjaman_ruangan (
                     id_pengguna,
@@ -163,14 +169,19 @@ final class PeminjamanRuangan extends Model
                 }
 
                 $stmt = $pdo->prepare(
-                    'SELECT id_ruangan FROM ruangan
+                    'SELECT status FROM ruangan
                      WHERE id_ruangan = ?
                      FOR UPDATE'
                 );
                 $stmt->execute([(int) $pengajuan['id_ruangan']]);
+                $ruangan = $stmt->fetch();
 
-                if ($stmt->fetch() === false) {
+                if ($ruangan === false) {
                     throw new RuntimeException('Ruangan tidak ditemukan.');
+                }
+
+                if ((string) $ruangan['status'] !== 'tersedia') {
+                    throw new RuntimeException('Ruangan sedang tidak tersedia.');
                 }
 
                 // Periksa ulang jadwal saat admin memberikan persetujuan.
@@ -190,6 +201,12 @@ final class PeminjamanRuangan extends Model
 
                 // Akhir pekan harus membayar sebelum penggunaan ruangan.
                 if ($pengajuan['jenis_hari'] === 'akhir_pekan') {
+                    if ((float) $pengajuan['total_biaya'] <= 0) {
+                        throw new RuntimeException(
+                            'Tarif akhir pekan belum diatur sehingga pengajuan belum dapat disetujui.'
+                        );
+                    }
+
                     $statusBaru = 'menunggu_pembayaran';
                 }
             } elseif ($status === 'lunas') {

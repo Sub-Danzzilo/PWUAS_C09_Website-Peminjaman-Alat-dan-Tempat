@@ -199,7 +199,8 @@ final class PermohonanController extends Controller
             $this->abort(404);
         }
 
-        $alasan = trim((string) $request->input('alasan_penolakan', ''));
+        $alasanInput = $request->input('alasan_penolakan', '');
+        $alasan = is_string($alasanInput) ? trim($alasanInput) : '';
 
         if ($alasan === '') {
             $this->gagal(

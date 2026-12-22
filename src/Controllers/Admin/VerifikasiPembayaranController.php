@@ -30,7 +30,8 @@ final class VerifikasiPembayaranController extends Controller
 
     public function tidakValid(Request $request, string $id): void
     {
-        $alasan = trim((string) $request->input('alasan_tidak_valid', ''));
+        $alasanInput = $request->input('alasan_tidak_valid', '');
+        $alasan = is_string($alasanInput) ? trim($alasanInput) : '';
 
         $validator = Validator::make(
             ['alasan_tidak_valid' => $alasan],

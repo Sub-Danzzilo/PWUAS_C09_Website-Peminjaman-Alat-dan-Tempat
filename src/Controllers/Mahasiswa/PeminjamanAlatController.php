@@ -21,14 +21,19 @@ final class PeminjamanAlatController extends Controller
     {
         $path = '/alat';
 
-        $tglPinjam = trim((string) $request->input('tgl_pinjam', ''));
-        $tglKembali = trim((string) $request->input('tgl_kembali_rencana', ''));
-        $keperluan = trim((string) $request->input('keperluan', ''));
+        $tglPinjamInput = $request->input('tgl_pinjam', '');
+        $tglKembaliInput = $request->input('tgl_kembali_rencana', '');
+        $keperluanInput = $request->input('keperluan', '');
+        $tglPinjam = is_string($tglPinjamInput) ? trim($tglPinjamInput) : '';
+        $tglKembali = is_string($tglKembaliInput) ? trim($tglKembaliInput) : '';
+        $keperluan = is_string($keperluanInput) ? trim($keperluanInput) : '';
+        $inputDetail = $request->input('detail', []);
 
         $old = [
             'tgl_pinjam' => $tglPinjam,
             'tgl_kembali_rencana' => $tglKembali,
             'keperluan' => $keperluan,
+            'detail' => is_array($inputDetail) ? $inputDetail : [],
         ];
 
         $validator = Validator::make(
@@ -76,7 +81,6 @@ final class PeminjamanAlatController extends Controller
                 'Tanggal kembali tidak boleh sebelum tanggal pinjam.';
         }
 
-        $inputDetail = $request->input('detail', []);
         $detail = [];
 
         if (!is_array($inputDetail)) {

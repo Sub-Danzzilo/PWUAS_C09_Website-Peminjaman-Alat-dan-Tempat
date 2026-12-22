@@ -31,7 +31,8 @@ final class PembayaranController extends Controller
         $pinjam = $this->peminjamanUntukPengguna($id);
         $path = '/pembayaran/' . $pinjam['id_pinjam_ruangan'];
 
-        $nominal = trim((string) $request->input('jumlah_bayar', ''));
+        $nominalInput = $request->input('jumlah_bayar', '');
+        $nominal = is_string($nominalInput) ? trim($nominalInput) : '';
 
         $validator = Validator::make(
             ['jumlah_bayar' => $nominal],

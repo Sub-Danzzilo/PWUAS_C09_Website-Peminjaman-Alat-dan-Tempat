@@ -61,6 +61,11 @@ final class Validator
             $nama = $this->label[$field] ?? str_replace('_', ' ', $field);
             $kosong = $nilai === null || (is_string($nilai) && trim($nilai) === '');
 
+            if ($nilai !== null && !is_scalar($nilai)) {
+                $this->errors[$field][] = $nama . ' tidak valid.';
+                continue;
+            }
+
             foreach (explode('|', $daftar) as $aturan) {
                 [$kode, $arg] = array_pad(explode(':', $aturan, 2), 2, null);
 

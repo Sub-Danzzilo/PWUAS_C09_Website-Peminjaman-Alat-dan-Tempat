@@ -56,7 +56,13 @@ function old(string $key, string $default = ''): string
 {
     $lama = Session::getFlash('old', []);
 
-    return is_array($lama) ? (string) ($lama[$key] ?? $default) : $default;
+    if (!is_array($lama)) {
+        return $default;
+    }
+
+    $nilai = $lama[$key] ?? $default;
+
+    return is_scalar($nilai) ? (string) $nilai : $default;
 }
 
 /** @return array<string, string[]>|string[] */
