@@ -25,11 +25,11 @@ final class PeminjamanRuanganController extends Controller
         }
 
         $data = [
-            'id_ruangan' => $request->input('id_ruangan'),
-            'tgl_pinjam' => $request->input('tgl_pinjam'),
-            'jam_mulai' => $request->input('jam_mulai'),
-            'jam_selesai' => $request->input('jam_selesai'),
-            'keperluan' => trim((string) $request->input('keperluan', '')),
+            'id_ruangan' => $this->inputTeks($request, 'id_ruangan'),
+            'tgl_pinjam' => $this->inputTeks($request, 'tgl_pinjam'),
+            'jam_mulai' => $this->inputTeks($request, 'jam_mulai'),
+            'jam_selesai' => $this->inputTeks($request, 'jam_selesai'),
+            'keperluan' => $this->inputTeks($request, 'keperluan'),
         ];
 
         $old = $data;
@@ -59,6 +59,14 @@ final class PeminjamanRuanganController extends Controller
         if ($data['tgl_pinjam'] < date('Y-m-d')) {
             $this->kembaliDenganError(
                 ['tgl_pinjam' => ['Tanggal peminjaman tidak boleh sudah lewat.']],
+                $old,
+                '/ruangan'
+            );
+        }
+
+        if ($data['tgl_pinjam'] === date('Y-m-d') && $data['jam_mulai'] <= date('H:i')) {
+            $this->kembaliDenganError(
+                ['jam_mulai' => ['Jam mulai sudah lewat untuk tanggal hari ini.']],
                 $old,
                 '/ruangan'
             );
@@ -142,5 +150,12 @@ final class PeminjamanRuanganController extends Controller
                 '/ruangan'
             );
         }
+    }
+
+    private function inputTeks(Request $request, string $kolom): string
+    {
+        $nilai = $request->input($kolom, '');
+
+        return is_string($nilai) ? trim($nilai) : '';
     }
 }
