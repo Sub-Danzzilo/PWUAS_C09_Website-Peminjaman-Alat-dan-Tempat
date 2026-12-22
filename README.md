@@ -7,47 +7,6 @@ Dibangun dengan **PHP 8.1+ native** (tanpa framework PHP), class di-autoload lew
 (PSR-4, namespace `App\`), basis data **MySQL/MariaDB** lewat PDO, serta HTML, CSS, dan
 JavaScript native (tanpa framework CSS/JS).
 
-> Anggota yang memakai AI agent: baca [AGENTS.md](AGENTS.md) dulu. Pembagian kerja dan aturan commit ada di sana.
-
-## Fitur
-
-**Mahasiswa**
-
-- Registrasi sendiri (NIM dan email harus unik), login/logout dengan email atau NIM.
-- Beranda: kartu ringkasan dan aktivitas terkini.
-- Katalog alat: ajukan peminjaman alat (gratis, tanpa surat), status awal `menunggu`.
-- Katalog ruangan: ajukan peminjaman ruangan dengan unggah surat PDF. Jenis hari dihitung
-  otomatis: hari kerja Rp0, akhir pekan memakai tarif ruangan. Jadwal bentrok ditolak.
-- Status dan riwayat: tab peminjaman berjalan dan tab riwayat selesai.
-- Pembayaran ruangan akhir pekan: lihat rincian biaya, unggah bukti bayar dan nominal,
-  unggah ulang bila bukti ditandai tidak valid.
-
-**Admin (petugas Tata Usaha)**
-
-- Dashboard: ringkasan permohonan dan pembayaran.
-- Kelola data alat (tambah, ubah, hapus, stok, kondisi) dan data ruangan (kapasitas,
-  tarif akhir pekan, status) beserta fasilitas ruangan.
-- Permohonan: lihat daftar dan detail (termasuk surat PDF), setujui atau tolak
-  (alasan wajib saat menolak). Jadwal ruangan dicek ulang saat menyetujui.
-- Penyerahan alat (stok berkurang saat status jadi `dipinjam`), pengembalian alat
-  (stok bertambah), dan penyelesaian penggunaan ruangan.
-- Verifikasi pembayaran: `valid` membuat peminjaman jadi `lunas`; `tidak_valid` wajib
-  mengisi alasan yang tampil ke mahasiswa.
-- Riwayat transaksi.
-
-## Alur status
-
-- Peminjaman **alat**: `menunggu` -> `disetujui` / `ditolak` -> `dipinjam` -> `dikembalikan`.
-- Peminjaman **ruangan** hari kerja: `menunggu` -> `disetujui` / `ditolak` -> `selesai`.
-- Peminjaman **ruangan** akhir pekan:
-  `menunggu` -> `ditolak` / `menunggu_pembayaran` -> `lunas` -> `selesai`.
-
-## Kebutuhan
-
-- PHP 8.1+ dengan ekstensi `pdo_mysql`, `fileinfo`
-- Composer
-- MySQL 8 atau MariaDB 10.4+ (Laragon sudah menyediakan PHP, Composer, dan MySQL)
-
 ## Menjalankan di lokal (Windows + Laragon)
 
 1. Clone repo ke `C:\laragon\www\sipta`.

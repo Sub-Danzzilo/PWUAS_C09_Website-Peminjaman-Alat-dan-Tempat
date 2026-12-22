@@ -127,20 +127,20 @@ Boleh query lintas tabel lewat Service milik sendiri, tapi jangan mengedit Model
 ### Checklist per anggota
 
 **Natasya**
-- [ ] Registrasi: form, validasi, cek NIM/email unik, simpan dengan `password_hash`, redirect ke login
-- [ ] Beranda mahasiswa: kartu ringkasan + aktivitas terkini
-- [ ] Dashboard admin: ringkasan permohonan & pembayaran
-- [ ] CRUD alat (tambah, ubah, hapus, lihat; jumlah, kondisi)
-- [ ] CRUD ruangan (kapasitas, tarif akhir pekan, status) + kelola fasilitas
-- [ ] Rapikan alur login/logout (pesan error, redirect sesuai peran)
+- [x] Registrasi: form, validasi, cek NIM/email unik, simpan dengan `password_hash`, redirect ke login
+- [x] Beranda mahasiswa: kartu ringkasan + aktivitas terkini
+- [x] Dashboard admin: ringkasan permohonan & pembayaran
+- [x] CRUD alat (tambah, ubah, hapus, lihat; jumlah, kondisi)
+- [x] CRUD ruangan (kapasitas, tarif akhir pekan, status) + kelola fasilitas
+- [x] Rapikan alur login/logout (pesan error, redirect sesuai peran)
 
 **Carissa**
-- [ ] Katalog alat + form pinjam (validasi stok, tanggal, keperluan) -> status `menunggu`
-- [ ] Katalog ruangan + form ajukan (upload surat PDF, cek bentrok, jenis hari, total biaya) -> status `menunggu`
-- [ ] Admin: daftar permohonan, detail + surat, setujui/tolak (alasan wajib saat tolak)
-- [ ] Admin: penyerahan alat (cek stok ulang, transaksi, stok berkurang), pengembalian alat (stok bertambah), penyelesaian penggunaan ruangan
-- [ ] Lengkapi `PeminjamanAlat::ajukan/ubahStatus` dan `PeminjamanRuangan::ajukan/ubahStatus`
-- [ ] Cek ulang bentrok jadwal (`JadwalService`) juga saat admin menyetujui, bukan hanya saat mengajukan
+- [x] Katalog alat + form pinjam (validasi stok, tanggal, keperluan) -> status `menunggu`
+- [x] Katalog ruangan + form ajukan (upload surat PDF, cek bentrok, jenis hari, total biaya) -> status `menunggu`
+- [x] Admin: daftar permohonan, detail + surat, setujui/tolak (alasan wajib saat tolak)
+- [x] Admin: penyerahan alat (cek stok ulang, transaksi, stok berkurang), pengembalian alat (stok bertambah), penyelesaian penggunaan ruangan
+- [x] Lengkapi `PeminjamanAlat::ajukan/ubahStatus` dan `PeminjamanRuangan::ajukan/ubahStatus`
+- [x] Cek ulang bentrok jadwal (`JadwalService`) juga saat admin menyetujui, bukan hanya saat mengajukan
 
 **Riski (lead)**
 - [x] Status & Riwayat mahasiswa (tab berjalan + tab tertutup) lewat `RiwayatService`
