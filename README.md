@@ -3,8 +3,6 @@
 UAS Pemrograman Web (D4 MI 2025, kelas C). Website peminjaman alat dan ruangan Fakultas Vokasi UNESA.
 PHP native (tanpa framework) + class autoload Composer + MySQL + HTML/CSS/JavaScript.
 
-> Anggota yang memakai AI agent: baca [AGENTS.md](AGENTS.md) dulu. Pembagian kerja dan aturan commit ada di sana.
-
 ## Menjalankan di lokal (Windows + Laragon)
 
 1. Clone repo ke `C:\laragon\www\sipta`.
