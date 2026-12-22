@@ -20,7 +20,8 @@ final class Csrf
 
     public static function verify(Request $request): void
     {
-        $dikirim = (string) $request->input('_csrf', '');
+        $dikirim = $request->input('_csrf', '');
+        $dikirim = is_string($dikirim) ? $dikirim : '';
 
         if (!hash_equals(self::token(), $dikirim)) {
             View::abort(419);

@@ -25,7 +25,8 @@ final class AuthController extends Controller
 
     public function login(Request $request): void
     {
-        $login = trim((string) $request->input('login', ''));
+        $loginInput = $request->input('login', '');
+        $login = is_string($loginInput) ? trim($loginInput) : '';
 
         $validator = Validator::make(
             $request->all(),
@@ -37,7 +38,9 @@ final class AuthController extends Controller
             $this->kembaliDenganError($validator->errors(), ['login' => $login], '/login');
         }
 
-        if (!Auth::attempt($login, (string) $request->input('password'))) {
+        $passwordInput = $request->input('password');
+
+        if (!Auth::attempt($login, is_string($passwordInput) ? $passwordInput : '')) {
             $this->kembaliDenganError(['login' => ['Email/NIM atau kata sandi salah.']], ['login' => $login], '/login');
         }
 

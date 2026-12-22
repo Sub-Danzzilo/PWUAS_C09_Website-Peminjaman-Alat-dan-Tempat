@@ -26,8 +26,10 @@ final class RiwayatTransaksiController extends Controller
 
     public function index(Request $request): void
     {
-        $jenis = (string) $request->input('jenis', '');
-        $status = (string) $request->input('status', '');
+        $jenisInput = $request->input('jenis', '');
+        $statusInput = $request->input('status', '');
+        $jenis = is_string($jenisInput) ? $jenisInput : '';
+        $status = is_string($statusInput) ? $statusInput : '';
 
         $jenis = in_array($jenis, ['alat', 'ruangan'], true) ? $jenis : null;
         $status = in_array($status, self::STATUS_VALID, true) ? $status : null;
