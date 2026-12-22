@@ -233,7 +233,15 @@ final class DataRuanganController extends Controller
 
         if (!preg_match('/\A[0-9]{1,8}(?:\.[0-9]{1,2})?\z/', $data['tarif_akhir_pekan'])) {
             $this->kembaliDenganError(
-                ['tarif_akhir_pekan' => ['Masukkan tarif antara 0 dan 99999999.99 tanpa pemisah ribuan.']],
+                ['tarif_akhir_pekan' => ['Masukkan tarif antara 0.01 dan 99999999.99 tanpa pemisah ribuan.']],
+                $data,
+                $alamatForm
+            );
+        }
+
+        if ((float) $data['tarif_akhir_pekan'] <= 0) {
+            $this->kembaliDenganError(
+                ['tarif_akhir_pekan' => ['Tarif akhir pekan harus lebih dari 0.']],
                 $data,
                 $alamatForm
             );

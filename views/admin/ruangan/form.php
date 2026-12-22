@@ -32,7 +32,7 @@ $nilai = static fn (string $kolom) => array_key_exists($kolom, $inputLama)
 
         <label for="tarif_akhir_pekan">Tarif Akhir Pekan (Rp)</label>
         <input type="number" id="tarif_akhir_pekan" name="tarif_akhir_pekan"
-               value="<?= e($nilai('tarif_akhir_pekan')) ?>" min="0" step="0.01" required>
+               value="<?= e($nilai('tarif_akhir_pekan')) ?>" min="0.01" step="0.01" required>
         <?php foreach (errors('tarif_akhir_pekan') as $pesan): ?>
             <small class="error-teks"><?= e($pesan) ?></small>
         <?php endforeach; ?>
