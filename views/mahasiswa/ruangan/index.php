@@ -2,6 +2,9 @@
 <?php
 
 $daftarError = errors();
+$idRuanganLama = old('id_ruangan');
+$kolomForm = ['tgl_pinjam', 'jam_mulai', 'jam_selesai', 'keperluan'];
+$galatUmum = array_diff_key($daftarError, array_flip($kolomForm));
 ?>
 
 <style>
@@ -270,11 +273,11 @@ $daftarError = errors();
         </p>
     </header>
 
-    <?php if ($daftarError !== []): ?>
+    <?php if ($galatUmum !== []): ?>
         <div class="room-error">
             <strong>Pengajuan belum berhasil.</strong>
 
-            <?php foreach ($daftarError as $pesan): ?>
+            <?php foreach ($galatUmum as $pesan): ?>
                 <?php foreach ((array) $pesan as $itemError): ?>
                     <p><?= e($itemError) ?></p>
                 <?php endforeach; ?>
@@ -294,6 +297,14 @@ $daftarError = errors();
         <div class="room-grid">
 
             <?php foreach ($ruangan as $item): ?>
+
+                <?php
+                $formIni = $idRuanganLama !== '' && $idRuanganLama === (string) $item['id_ruangan'];
+                $galatFormIni = $formIni
+                    ? array_intersect_key($daftarError, array_flip($kolomForm))
+                    : [];
+                $nilaiForm = static fn (string $kolom): string => $formIni ? old($kolom) : '';
+                ?>
 
                 <article class="room-card">
 
@@ -371,7 +382,7 @@ $daftarError = errors();
 
                         <?php if ($item['status'] === 'tersedia'): ?>
 
-                            <details class="room-form">
+                            <details class="room-form"<?= $formIni ? ' open' : '' ?>>
 
                                 <summary>
                                     Ajukan Peminjaman
@@ -380,6 +391,16 @@ $daftarError = errors();
                                 <div class="room-form-content">
 
                                     <h3>Formulir Pengajuan Ruangan</h3>
+
+                                    <?php if ($galatFormIni !== []): ?>
+                                        <div class="room-error">
+                                            <?php foreach ($galatFormIni as $pesan): ?>
+                                                <?php foreach ((array) $pesan as $itemError): ?>
+                                                    <p><?= e($itemError) ?></p>
+                                                <?php endforeach; ?>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
 
                                     <form
                                         action="<?= e(url('/ruangan/ajukan')) ?>"
@@ -403,7 +424,7 @@ $daftarError = errors();
                                             type="date"
                                             name="tgl_pinjam"
                                             min="<?= e(date('Y-m-d')) ?>"
-                                            value="<?= e(old('tgl_pinjam')) ?>"
+                                            value="<?= e($nilaiForm('tgl_pinjam')) ?>"
                                             required
                                         >
 
@@ -414,7 +435,7 @@ $daftarError = errors();
                                         <input
                                             type="time"
                                             name="jam_mulai"
-                                            value="<?= e(old('jam_mulai')) ?>"
+                                            value="<?= e($nilaiForm('jam_mulai')) ?>"
                                             required
                                         >
 
@@ -425,7 +446,7 @@ $daftarError = errors();
                                         <input
                                             type="time"
                                             name="jam_selesai"
-                                            value="<?= e(old('jam_selesai')) ?>"
+                                            value="<?= e($nilaiForm('jam_selesai')) ?>"
                                             required
                                         >
 
@@ -438,7 +459,7 @@ $daftarError = errors();
                                             minlength="5"
                                             placeholder="Tuliskan keperluan peminjaman ruangan..."
                                             required
-                                        ><?= e(old('keperluan')) ?></textarea>
+                                        ><?= e($nilaiForm('keperluan')) ?></textarea>
 
                                         <label>
                                             Surat Peminjaman (PDF, maksimal 5 MB)
