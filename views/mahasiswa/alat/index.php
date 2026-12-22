@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 $daftarError = errors();
+$inputLama = flash('old', []);
+$inputLama = is_array($inputLama) ? $inputLama : [];
+$detailLama = is_array($inputLama['detail'] ?? null) ? $inputLama['detail'] : [];
 ?>
 
 <style>
@@ -180,7 +183,9 @@ $daftarError = errors();
             <strong>Pengajuan belum berhasil:</strong>
             <ul>
                 <?php foreach ($daftarError as $pesan): ?>
-                    <li><?= e($pesan) ?></li>
+                    <?php foreach ((array) $pesan as $itemError): ?>
+                        <li><?= e($itemError) ?></li>
+                    <?php endforeach; ?>
                 <?php endforeach; ?>
             </ul>
         </div>
@@ -220,13 +225,20 @@ $daftarError = errors();
                                 Jumlah yang ingin dipinjam
                             </label>
 
+                            <?php
+                            $nilaiLama = $detailLama[(int) $item['id_alat']] ?? 0;
+                            $jumlahLama = is_scalar($nilaiLama)
+                                ? max(0, min((int) $item['jumlah_tersedia'], (int) $nilaiLama))
+                                : 0;
+                            ?>
+
                             <input
                                 type="number"
                                 id="jumlah-<?= (int) $item['id_alat'] ?>"
                                 name="detail[<?= (int) $item['id_alat'] ?>]"
                                 min="0"
                                 max="<?= (int) $item['jumlah_tersedia'] ?>"
-                                value="0"
+                                value="<?= $jumlahLama ?>"
                                 <?= (int) $item['jumlah_tersedia'] < 1 ? 'disabled' : '' ?>
                             >
                         </article>
